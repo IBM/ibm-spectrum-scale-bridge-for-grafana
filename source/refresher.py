@@ -82,7 +82,7 @@ class TopoRefreshManager(object, metaclass=Singleton):
                     md = MetadataHandler()
                     elapsed_time = time.time() - md.getUpdateTime
                     self.logger.trace(MSG['ElapsedTimeSinceLastUpdate'].format(elapsed_time))
-                    if elapsed_time > 300 or self.new_keys > 100:
+                    if elapsed_time > 300 or len(self.new_keys) > 100:
                         self.logger.info(MSG['RequestMetaUpdate'])
                         if self.call_func_on_change is not None:
                             self.call_func_on_change(*self.args, **self.kwargs)
