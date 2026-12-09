@@ -22,6 +22,7 @@ Created on Apr 17, 2026
 
 import cherrypy
 import json
+from __version__ import __version__
 from processinfo import collect_process_info
 
 
@@ -32,7 +33,7 @@ class HealthCheck:
     def GET(self, details='false'):
         cherrypy.response.headers['Content-Type'] = 'application/json'
         if details.lower() == 'true':
-            response = {'status': 'ok'}
+            response = {'status': 'ok', 'version': __version__}
             response.update(collect_process_info())
             return json.dumps(response).encode('utf-8')
         return b'{"status": "ok"}'
