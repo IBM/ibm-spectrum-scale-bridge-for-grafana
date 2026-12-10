@@ -24,12 +24,14 @@ import time
 import cherrypy
 import json
 import sys
+from __version__ import __version__
 from collections import defaultdict, deque
 from threading import Lock, Timer
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass
 from datetime import datetime
 from processinfo import collect_process_info
+import memdiag
 
 
 @dataclass
@@ -225,6 +227,7 @@ class HTTPMetricsCollector:
         with self.lock:
             memory_size = sys.getsizeof(self.metrics) + sum(sys.getsizeof(obj) for obj in self.metrics)
             stats_copy = {
+                'version': __version__,
                 'total_requests': self.stats['total_requests'],
                 # 'total_request_bytes': self.stats['total_request_bytes'],
                 'total_response_bytes': self.stats['total_response_bytes'],
@@ -496,6 +499,11 @@ class HTTPMetricsCollector:
                 lines.append(f'{full_name}{{{label_str}}} {val} {ts}')
             else:
                 lines.append(f'{full_name} {val} {ts}')
+        # Info metric: constant 1, the bridge version is carried as a label (strings cannot be metric values)
+        info_name = f'{metric_prefix}_build_info'
+        info_labels = ','.join(filter(None, [label_str, f'version="{__version__}"']))
+        lines.append(f'# TYPE {info_name} gauge')
+        lines.append(f'{info_name}{{{info_labels}}} 1 {ts}')
         return '\n'.join(lines) + '\n'
 
     def get_statistics_opentsdb(self, metric_prefix='grafana_bridge_internal',
@@ -515,6 +523,13 @@ class HTTPMetricsCollector:
                 'aggregatedTags': [],
                 'dps': {ts_key: val}
             })
+        # Info metric: constant 1, the bridge version is carried as a tag
+        result.append({
+            'metric': f'{metric_prefix}_build_info',
+            'tags': {**labels, 'version': __version__},
+            'aggregatedTags': [],
+            'dps': {ts_key: 1}
+        })
         return result
 
     def get_statistics_csv(self, active_window_seconds: int = 300) -> str:
@@ -570,6 +585,9 @@ class HTTPMetricsAPI:
             msResolution: 'true' returns opentsdb dps timestamps in milliseconds, default 'false' (seconds)
             window: Time window in seconds for prometheus format (for /http_metrics), default 300
             active_window: Seconds within which a bundle ID counts as active (for /internal_stats), default 300
+            memory_diag: On-demand memory diagnostics (for /internal_stats), returns JSON and is off by default:
+                         'gc', 'tracemalloc_start', 'tracemalloc_top' or 'tracemalloc_stop' (see memdiag.py)
+            nframes: Stack depth recorded by memory_diag=tracemalloc_start, default 1
             limit: Number of recent metrics to return (for json format)
             bundle_id: Specific bundle ID to retrieve (for /bundle_ids)
             registry: 'opentsdb', 'prometheus', or 'all' (default 'all') (for /bundle_ids)
@@ -672,6 +690,22 @@ class HTTPMetricsAPI:
                 raise cherrypy.HTTPError(500, f'Error retrieving metrics: {str(e)}')
         # /internal_stats
         elif '/internal_stats' == cherrypy.request.script_name:
+            memory_diag = params.get('memory_diag')
+            if memory_diag:
+                try:
+                    diag_limit = int(limit) if limit else memdiag.DEFAULT_LIMIT
+                    diag_nframes = int(params.get('nframes', memdiag.DEFAULT_NFRAMES))
+                except (TypeError, ValueError):
+                    raise cherrypy.HTTPError(400, "Parameters 'limit' and 'nframes' must be integers")
+                try:
+                    result = memdiag.run(memory_diag, limit=diag_limit, nframes=diag_nframes)
+                except ValueError as e:
+                    raise cherrypy.HTTPError(400, str(e))
+                except Exception as e:
+                    self.logger.error(f'Error running memory diagnostics: {e}')
+                    raise cherrypy.HTTPError(500, f'Error running memory diagnostics: {str(e)}')
+                cherrypy.response.headers['Content-Type'] = 'application/json'
+                return json.dumps(result)
             supported_formats = ['json', 'prometheus', 'csv', 'opentsdb']
             if format not in supported_formats:
                 raise cherrypy.HTTPError(400, f"Unsupported format '{format}'. Supported formats: {', '.join(supported_formats)}")
