@@ -51,6 +51,20 @@ def _proc_rss_mb(pid):
     return None
 
 
+def _proc_rss_peak_mb(pid):
+    """Read VmHWM (peak RSS since process start, kept by the kernel) from /proc/<pid>/status.
+    Returns float MB or None."""
+    try:
+        with open(f'/proc/{pid}/status') as f:
+            for line in f:
+                if line.startswith('VmHWM:'):
+                    kb = int(line.split()[1])
+                    return round(kb / 1024, 1)
+    except OSError:
+        pass
+    return None
+
+
 def _proc_threads(pid):
     """Read Threads from /proc/<pid>/status. Returns int or None."""
     try:
@@ -123,6 +137,9 @@ def collect_process_info():
     rss = _proc_rss_mb(pid)
     if rss is not None:
         memory['rss_mb'] = rss
+        rss_peak = _proc_rss_peak_mb(pid)
+        if rss_peak is not None:
+            memory['rss_peak_mb'] = rss_peak
         total = _system_total_mb()
         if total:
             memory['system_total_mb'] = total

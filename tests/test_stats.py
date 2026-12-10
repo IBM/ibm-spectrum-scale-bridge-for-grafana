@@ -305,6 +305,38 @@ class TestHTTPMetricsCollector(unittest.TestCase):
         # must end with newline
         self.assertTrue(output.endswith('\n'))
 
+    def test_get_statistics_prometheus_build_info(self):
+        """Prometheus output must contain a build_info metric carrying the bridge version as label"""
+        from source.__version__ import __version__
+        output = self.collector.get_statistics_prometheus()
+        self.assertIn('# TYPE grafana_bridge_internal_build_info gauge', output)
+        info_lines = [line for line in output.splitlines() if line.startswith('grafana_bridge_internal_build_info{')]
+        self.assertEqual(len(info_lines), 1)
+        self.assertIn(f'version="{__version__}"', info_lines[0])
+        self.assertIn(' 1 ', info_lines[0])
+
+    def test_get_statistics_json_contains_version(self):
+        """The JSON statistics carry the bridge version as plain string; it is not flattened into a metric"""
+        from source.__version__ import __version__
+        stats = self.collector.get_statistics()
+        self.assertEqual(stats['version'], __version__)
+        metrics, _ = self.collector._flatten_stats(stats)
+        self.assertNotIn('version', [name for name, _ in metrics])
+
+    def test_get_statistics_opentsdb_build_info(self):
+        """OpenTSDB output must contain a build_info series with the version tag and value 1"""
+        from source.__version__ import __version__
+        self.collector.record_metric(self.labels, self.metrics)
+        result = self.collector.get_statistics_opentsdb()
+        info = [r for r in result if r['metric'] == 'grafana_bridge_internal_build_info']
+        self.assertEqual(len(info), 1)
+        self.assertEqual(info[0]['tags']['version'], __version__)
+        self.assertIn('pid', info[0]['tags'])
+        self.assertEqual(list(info[0]['dps'].values()), [1])
+        # other series must not get a version tag
+        others = [r for r in result if r['metric'] != 'grafana_bridge_internal_build_info']
+        self.assertTrue(all('version' not in r['tags'] for r in others))
+
     def test_get_statistics_opentsdb(self):
         """OpenTSDB output must be a list of dicts with metric/tags/dps keys and pid tag"""
         self.collector.record_metric(self.labels, self.metrics)
