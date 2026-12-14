@@ -37,9 +37,11 @@
     "/metrics_gpfs_expel": "GPFSEXPEL",
     "/metrics_gpfs_expelnode": "GPFSEXPELNODE",
     "/metrics_nfsio": "NFSIO",
+    "/metrics_nfs_clientio": "NFSClientIO",
     "/metrics_smb_stats": "SMBStats",
     "/metrics_smb_globalstats": "SMBGlobalStats",
     "/metrics_ctdb_stats": "CTDBStats",
     "/metrics_ctdb_dbstats": "CTDBDBStats",
-    "/metrics_gpfs_cess3": "CesS3"
+    "/metrics_gpfs_cess3": "CesS3",
+    "/metrics_version": "Version"
 }

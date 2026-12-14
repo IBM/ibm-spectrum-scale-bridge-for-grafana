@@ -24,13 +24,14 @@ import cherrypy
 import re
 import json
 import sys
+import time
 import analytics
 from functools import lru_cache
 from messages import ERR, MSG
 from collections import defaultdict, OrderedDict
 from threading import Lock
 from collector import SensorCollector, QueryPolicy
-from utils import getTimeMultiplier, execution_time, cond_execution_time, get_request_host
+from utils import getTimeMultiplier, execution_time, cond_execution_time, get_request_host, to_seconds
 from typing import List, TypeVar, Tuple, Optional, Union, Dict, Any
 
 T = TypeVar('T', dict, list)
@@ -44,6 +45,7 @@ T = TypeVar('T', dict, list)
 _opentsdb_bundle_registry: OrderedDict[str, Dict[str, Any]] = OrderedDict()
 _registry_lock = Lock()
 _MAX_REGISTRY_SIZE = 100  # Keep last 100 bundle_ids for debugging
+DEFAULT_ACTIVE_WINDOW_SECONDS = 300  # A bundle is "active" if it was requested within the last 5 minutes
 
 
 def _normalize_query(query: dict) -> dict:
@@ -136,16 +138,19 @@ def _register_bundle_id(bundle_id: str, queries: List[dict], host: str, jreq: di
         jreq: Full request dictionary used to extract start and end values
     """
     with _registry_lock:
+        now = time.time()
         # If bundle_id already exists, move it to end (most recent)
         if bundle_id in _opentsdb_bundle_registry:
             _opentsdb_bundle_registry.move_to_end(bundle_id)
+            _opentsdb_bundle_registry[bundle_id]['last_seen'] = now
         else:
             # Add new entry
             _opentsdb_bundle_registry[bundle_id] = {
                 'queries': queries,
                 'host': host,
                 'start': jreq.get('start'),
-                'end': jreq.get('end')
+                'end': jreq.get('end'),
+                'last_seen': now
             }
 
             # Evict oldest entry if size limit exceeded
@@ -190,19 +195,24 @@ def clear_bundle_registry():
         _opentsdb_bundle_registry.clear()
 
 
-def get_bundle_registry_stats() -> Dict[str, Any]:
+def get_bundle_registry_stats(active_window_seconds: int = DEFAULT_ACTIVE_WINDOW_SECONDS) -> Dict[str, Any]:
     """
     Get statistics about the bundle ID registry.
+    Args:
+        active_window_seconds: A bundle counts as active if it was requested within this many seconds
     Returns:
         Dictionary with registry statistics
     """
+    cutoff = time.time() - active_window_seconds
     with _registry_lock:
+        active_size = sum(1 for info in _opentsdb_bundle_registry.values() if info.get('last_seen', 0) >= cutoff)
         memory_size = sys.getsizeof(_opentsdb_bundle_registry) + sum(
             sys.getsizeof(bundle_id) + sys.getsizeof(bundle_info)
             for bundle_id, bundle_info in _opentsdb_bundle_registry.items()
         )
         return {
             'size': len(_opentsdb_bundle_registry),
+            'active_size': active_size,
             'max_size': _MAX_REGISTRY_SIZE,
             'memory_size': memory_size,
             'bundle_ids': list(_opentsdb_bundle_registry.keys())
@@ -248,6 +258,7 @@ class OpenTsdbApi(object):
                                                        st.tags)
                     respList.append(res.to_dict())
         else:
+            ms_res = bool(jreq.get('msResolution'))
             for metric in metrics:
                 for st in metric.timeseries:
                     res = SingleTimeSeriesResponse(jreq.get('inputQuery'),
@@ -256,7 +267,13 @@ class OpenTsdbApi(object):
                                                    st.tags, st.aggregatedTags)
                     # self.logger.trace(f'OpenTSDB queryResponse for :
                     #                   {data.keys()[0]} with {len(st.dps)} datapoints')
-                    respList.append(res.to_dict(st.dps))
+                    dps = st.dps
+                    if ms_res and dps:
+                        if isinstance(dps, dict):
+                            dps = {ts * 1000: v for ts, v in dps.items()}
+                        elif isinstance(dps, list):
+                            dps = [[ts * 1000, v] for ts, v in dps]
+                    respList.append(res.to_dict(dps))
         return respList
 
     @execution_time()
@@ -367,9 +384,9 @@ class OpenTsdbApi(object):
             if q.get('tags'):
                 args['filters'] = q.get('tags')
         else:
-            args['start'] = str(int(int(str(jreq.get('start'))) / 1000))
+            args['start'] = str(to_seconds(jreq.get('start')))
             if jreq.get('end') is not None:
-                args['end'] = str(int(int(str(jreq.get('end'))) / 1000))
+                args['end'] = str(to_seconds(jreq.get('end')))
 
             if q.get('downsample'):
                 args['dsOp'] = self._get_downsmpl_op(q.get('downsample'))
@@ -662,6 +679,13 @@ class OpenTsdbApi(object):
                 self.logger.error(MSG['QueryError'].format('empty'))
                 raise cherrypy.HTTPError(400, ERR[400])
 
+            if 'msResolution' in jreq:
+                self.logger.debug(MSG['MsResolutionSent'].format(jreq['msResolution']))
+            else:
+                # Grafana sometimes omits the field: treat it as not set (timestamps in seconds)
+                self.logger.details(MSG['MsResolutionNotSent'])
+                jreq['msResolution'] = False
+
             if params and params.get('arrays') == 'true':
                 jreq['arrays'] = True
 
@@ -676,6 +700,9 @@ class OpenTsdbApi(object):
             if analytics.http_metrics_enabled:
                 try:
                     import threading
+                    from stats import get_metrics_collector
+                    # json_out serializes resp after this method returns; measure the same JSON encoding
+                    get_metrics_collector().add_response_bytes(len(json.dumps(resp).encode('utf-8')))
                     current = threading.current_thread()
                     if current.ident in self.internal_metrics:
                         metrics = self.internal_metrics.pop(current.ident)

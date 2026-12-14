@@ -1,0 +1,1523 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "RVdgrNWVk",
+    "generation": 21,
+    "creationTimestamp": "2026-11-24T20:27:56Z",
+    "labels": {},
+    "annotations": {}
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "spec": {
+              "limit": 100,
+              "matchAny": false,
+              "tags": [],
+              "type": "dashboard"
+            },
+            "labels": {
+              "grafana.app/export-label": "grafana-1"
+            }
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true
+        }
+      }
+    ],
+    "cursorSync": "Crosshair",
+    "editable": true,
+    "elements": {
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "$fsBytesMetric · raw",
+          "description": "Node: $byNode | Filesystem: $byFsName | Datasource: ${Datenquelle:text}. Raw values per node, plus the sum across nodes (\"summed up in <datasource>\").",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${Datenquelle}"
+                      },
+                      "spec": {
+                        "aggregator": "noop",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterValue": "",
+                        "disableDownsampling": true,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "",
+                        "filters": [
+                          {
+                            "filter": "$byNode",
+                            "groupBy": false,
+                            "tagk": "node",
+                            "type": "pm_filter"
+                          },
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsBytesMetric"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${Datenquelle}"
+                      },
+                      "spec": {
+                        "aggregator": "sum",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterValue": "",
+                        "disableDownsampling": true,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsBytesMetric"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 22,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "$tag_node"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "summed up in ${Datenquelle:text}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "",
+          "description": "",
+          "links": [
+            {
+              "title": "",
+              "url": "/"
+            }
+          ],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "By selecting _bytes metrics_, you can switch between:\n\n - gpfs_fs_bytes_read: Number of bytes read.\n - gpfs_fs_bytes_written: Number of bytes written. \n\nFor more info please check [IBM Spectrum Scale Knowledge Center](https://www.ibm.com/docs/en/spectrum-scale/5.1.4?topic=metrics-gpfs#listofmetrics__section_gpfsfilesystem)",
+                "mode": "markdown"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-25": {
+        "kind": "Panel",
+        "spec": {
+          "id": 25,
+          "title": "$fsOpsMetric · raw",
+          "description": "Node: $byNode | Filesystem: $byFsName | Datasource: ${Datenquelle:text}. Raw values per node, plus the sum across nodes (\"summed up in <datasource>\").",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "noop",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterType": "literal_or",
+                        "currentFilterValue": "",
+                        "disableDownsampling": true,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          },
+                          {
+                            "filter": "$byNode",
+                            "groupBy": false,
+                            "tagk": "node",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsOpsMetric"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "sum",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterValue": "",
+                        "currentTagKey": "node",
+                        "currentTagValue": "pm_filter()",
+                        "disableDownsampling": true,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsOpsMetric"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "ops",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 22,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "$tag_node"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "summed up in ${Datenquelle:text}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-27": {
+        "kind": "Panel",
+        "spec": {
+          "id": 27,
+          "title": "",
+          "description": "",
+          "links": [
+            {
+              "title": "",
+              "url": "/"
+            }
+          ],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "By selecting _ops metrics_, you can switch between:\n\n - gpfs_fs_read_ops: Number of read operations. \n - gpfs_fs_write_ops: Number of write operations.\n\nFor more info please check [IBM Spectrum Scale Knowledge Center](https://www.ibm.com/docs/en/spectrum-scale/5.1.4?topic=metrics-gpfs#listofmetrics__section_gpfsfilesystem)",
+                "mode": "markdown"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-29": {
+        "kind": "Panel",
+        "spec": {
+          "id": 29,
+          "title": "$fsOpsMetric · 15m sum",
+          "description": "Node: $byNode | Filesystem: $byFsName | Datasource: ${Datenquelle:text}. Values are summed in 15-minute buckets.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "noop",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterType": "literal_or",
+                        "currentFilterValue": "",
+                        "downsampleAggregator": "sum",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "15m",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          },
+                          {
+                            "filter": "$byNode",
+                            "groupBy": false,
+                            "tagk": "node",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsOpsMetric"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.97,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "ops",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-33": {
+        "kind": "Panel",
+        "spec": {
+          "id": 33,
+          "title": "",
+          "description": "",
+          "links": [
+            {
+              "title": "",
+              "url": "/"
+            }
+          ],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "By selecting _time metrics_, you can switch between:\n\n - gpfs_fs_max_disk_wait_rd: The longest time spent waiting for a disk read operation.\n - gpfs_fs_max_disk_wait_wr: The longest time spent waiting for a disk write operation.\n - gpfs_fs_max_queue_wait_rd: The longest time between being enqueued for a disk read operation and the completion of that operation.\n - gpfs_fs_max_queue_wait_wr: The longest time between being enqueued for a disk write operation and the completion of that operation.\n - gpfs_fs_min_disk_wait_rd: The shortest time spent waiting for a disk read operation.\n - gpfs_fs_min_disk_wait_wr: The shortest time spent waiting for a disk write operation.\n - gpfs_fs_min_queue_wait_rd: The shortest time between being enqueued for a disk read operation and the completion of that operation.\n - gpfs_fs_min_queue_wait_wr: The shortest time between being enqueued for a disk write operation and the completion of that operation.\n - gpfs_fs_tot_disk_wait_rd: The total time in seconds spent waiting for disk read operations.\n - gpfs_fs_tot_disk_wait_wr: The total time in seconds spent waiting for disk write operations.\n - gpfs_fs_tot_queue_wait_rd: The total time that is spent between being enqueued for a read operation and the completion of that operation.\n - gpfs_fs_tot_queue_wait_wr: The total time that is spent between being enqueued for a write operation and the completion of that operation.\n\n\n\nFor more info please check [IBM Spectrum Scale Knowledge Center](https://www.ibm.com/docs/en/spectrum-scale/5.1.4?topic=metrics-gpfs#listofmetrics__section_gpfsfilesystem)",
+                "mode": "markdown"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-35": {
+        "kind": "Panel",
+        "spec": {
+          "id": 35,
+          "title": "\"$fsTimeMetric\" from \"$byNode\" node, \"$byFsName\" Filesystem of $Datenquelle",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "noop",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterValue": "",
+                        "disableDownsampling": true,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          },
+                          {
+                            "filter": "$byNode",
+                            "groupBy": false,
+                            "tagk": "node",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsTimeMetric",
+                        "shouldComputeRate": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "sum",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterValue": "",
+                        "disableDownsampling": true,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsTimeMetric",
+                        "shouldComputeRate": true
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 22,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": true,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "$tag_node"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "summed up in ${Datenquelle:text}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-37": {
+        "kind": "Panel",
+        "spec": {
+          "id": 37,
+          "title": "\"$fsTimeMetric\" from \"$byNode\" node, \"$byFsName\"  Filesystem of $Datenquelle aggregated to 15 min values",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "noop",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterType": "literal_or",
+                        "currentFilterValue": "",
+                        "currentTagKey": "node",
+                        "currentTagValue": "pm_filter()",
+                        "disableDownsampling": false,
+                        "downsampleAggregator": "noop",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "15m",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          },
+                          {
+                            "filter": "$byNode",
+                            "groupBy": false,
+                            "tagk": "node",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsTimeMetric"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.97,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "$fsBytesMetric · 15m sum",
+          "description": "Node: $byNode | Filesystem: $byFsName | Datasource: ${Datenquelle:text}. Values are summed in 15-minute buckets.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "opentsdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "$Datenquelle"
+                      },
+                      "spec": {
+                        "aggregator": "noop",
+                        "alias": "$tag_node",
+                        "currentFilterGroupBy": false,
+                        "currentFilterKey": "",
+                        "currentFilterType": "literal_or",
+                        "currentFilterValue": "",
+                        "downsampleAggregator": "sum",
+                        "downsampleFillPolicy": "none",
+                        "downsampleInterval": "15m",
+                        "filters": [
+                          {
+                            "filter": "$byFsName",
+                            "groupBy": false,
+                            "tagk": "gpfs_fs_name",
+                            "type": "pm_filter"
+                          },
+                          {
+                            "filter": "$byNode",
+                            "groupBy": false,
+                            "tagk": "node",
+                            "type": "pm_filter"
+                          }
+                        ],
+                        "metric": "$fsBytesMetric"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.0.1",
+            "spec": {
+              "options": {
+                "barRadius": 0,
+                "barWidth": 0.97,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 80,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Data/Bytes metrics example quries",
+              "collapse": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 4,
+                        "width": 12,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-10"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 4,
+                        "width": 12,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-9"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Operations/Number metrics example queries",
+              "collapse": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-27"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 4,
+                        "width": 12,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-25"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 4,
+                        "width": 12,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-29"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Assess Time/Seconds metrics example queries",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 24,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-33"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 10,
+                        "width": 12,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-35"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 10,
+                        "width": 12,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-37"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "links": [
+      {
+        "title": "",
+        "type": "dashboards",
+        "icon": "external link",
+        "tooltip": "",
+        "tags": [
+          "main"
+        ],
+        "asDropdown": false,
+        "targetBlank": false,
+        "includeVars": false,
+        "keepTime": false
+      }
+    ],
+    "liveNow": false,
+    "preload": false,
+    "tags": [
+      "filesystem"
+    ],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-3h",
+      "to": "now",
+      "autoRefresh": "5s",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "Monitoring Filesystems",
+    "variables": [
+      {
+        "kind": "DatasourceVariable",
+        "spec": {
+          "name": "Datenquelle",
+          "pluginId": "opentsdb",
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "label": "Datasource",
+          "hide": "dontHide",
+          "skipUrlSync": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "byFsName",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "opentsdb",
+            "version": "v0",
+            "datasource": {
+              "name": "$Datenquelle"
+            },
+            "spec": {
+              "__legacyStringValue": "tag_values(gpfs_fs_disks, gpfs_fs_name)"
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "tag_values(gpfs_fs_disks, gpfs_fs_name)",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "byNode",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "opentsdb",
+            "version": "v0",
+            "datasource": {
+              "name": "$Datenquelle"
+            },
+            "spec": {
+              "__legacyStringValue": "tag_values(gpfs_fs_disks, node)"
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "tag_values(gpfs_fs_disks, node)",
+          "options": [],
+          "multi": false,
+          "includeAll": true,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "fsOpsMetric",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "label": "ops metrics",
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "opentsdb",
+            "version": "v0",
+            "datasource": {
+              "name": "$Datenquelle"
+            },
+            "spec": {
+              "__legacyStringValue": "metrics(gpfs_fs_.*)"
+            }
+          },
+          "regex": "/ops/",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "fsTimeMetric",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "label": "time metrics",
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "opentsdb",
+            "version": "v0",
+            "datasource": {
+              "name": "$Datenquelle"
+            },
+            "spec": {
+              "__legacyStringValue": "metrics(gpfs_fs_.*)"
+            }
+          },
+          "regex": "/wait/",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "fsBytesMetric",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "label": "bytes metrics",
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "opentsdb",
+            "version": "v0",
+            "datasource": {
+              "name": "$Datenquelle"
+            },
+            "spec": {
+              "__legacyStringValue": "metrics(gpfs_fs_.*)"
+            }
+          },
+          "regex": "/byte/",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      }
+    ]
+  }
+}
