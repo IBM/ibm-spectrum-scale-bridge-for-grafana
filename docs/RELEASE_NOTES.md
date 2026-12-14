@@ -1,3 +1,26 @@
+# Version 9.1.3 (12/15/2026)
+
+Added NFSClientIO and Version sensors to PrometheusExporter supported sensors \
+Added `/scrape_configs.yml` endpoint and query parameters to the Prometheus config generator, and fixed YAML anchors/aliases in generated scrape configs \
+Added per-cluster TLS certificate paths to the config generator and a new `/tls_certs` endpoint \
+Reworked the PrometheusExporter README and scrape config example \
+Added support for detecting the start/end time unit and for the OpenTSDB `msResolution` query parameter \
+Allowed querying the `/health` endpoint without basic authentication \
+Added process information (`processinfo`) to the health probe and made it available via `/internal_stats` \
+Added bridge version to the `/health?details=true` response and exposed it as a metric \
+Added on-demand memory diagnostics to `/internal_stats` and a `memory_diag` comparison tool for troubleshooting \
+Added configurable metrics windows and active bundle ID tracking \
+Exposed `total_response_bytes` in `/internal_stats` and `total_requests` / `total_response_bytes` as Prometheus counters \
+Fixed `TopoRefreshManager.monitor()` to use `len(self.new_keys)` instead of `self.new_keys` \
+Added example dashboards: Monitoring Filesystems (Prometheus) and Grafana Bridge - Traffic, Resources & Response Times \
+Added a GitHub workflow to automatically create new releases \
+
+Tested with OpenTSDB version 2.4
+Tested with Grafana version 13.0.1
+Tested with RedHat community-powered Grafana operator v.5
+
+
+
 # Version 9.1.2 (09/30/2026)
 
 Added CesS3 sensor to PrometheusExporter supported sensors \
