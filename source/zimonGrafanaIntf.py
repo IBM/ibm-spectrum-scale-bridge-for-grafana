@@ -96,7 +96,8 @@ def setup_cherrypy_logging(args):
     handler.setFormatter(cherrypy._cplogging.logfmt)
     log.error_log.addHandler(handler)
 
-    if args.get('cpAccessLog', "on") == "on":
+    cpAccessLog = args.get('cpAccessLog', "on")
+    if cpAccessLog is True or str(cpAccessLog).lower() == "on":
         # Make a new RotatingFileHandler for the access log.
         bCount = args.get('cpAccessLogBackups', 10)
         handler = handlers.RotatingFileHandler(accesslog, 'a', 1000000, bCount)
