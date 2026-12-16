@@ -27,6 +27,7 @@ import sys
 import os
 import errno
 import logging
+import ssl
 import analytics
 
 from logging import handlers
@@ -53,6 +54,8 @@ from stats import HTTPMetricsAPI, get_metrics_collector
 
 ENDPOINTS = {}
 AUTH_DICT = {}
+# TLS 1.2 cipher list; TLS 1.3 suites are not affected by set_ciphers()
+TLS_CIPHERS = 'ECDHE+AESGCM:ECDHE+CHACHA20:!aNULL:!eNULL:!3DES:!DES:!RC4:!MD5'
 
 
 def processFormJSON(entity):
@@ -136,6 +139,21 @@ def check_basic_auth(realm, username, password):
     return False
 
 
+def create_ssl_context(certPath, keyPath):
+    """Build a hardened server-side TLS context.
+
+    - TLS 1.2 minimum (TLS 1.0/1.1 disabled)
+    - weak ciphers (3DES, DES, RC4, MD5, anonymous/null) excluded
+    - client-initiated renegotiation disabled
+    """
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.options |= ssl.OP_NO_RENEGOTIATION
+    context.set_ciphers(TLS_CIPHERS)
+    context.load_cert_chain(certPath, keyPath)
+    return context
+
+
 def bind_opentsdb_server(args):
     opentsdb_server = cherrypy._cpserver.Server()
     opentsdb_server.socket_port = args.get('port')
@@ -146,6 +164,7 @@ def bind_opentsdb_server(args):
         opentsdb_server.ssl_module = 'builtin'
         opentsdb_server.ssl_certificate = certPath
         opentsdb_server.ssl_private_key = keyPath
+        opentsdb_server.ssl_context = create_ssl_context(certPath, keyPath)
     opentsdb_server.statistics = analytics.cherrypy_internal_stats
     opentsdb_server.subscribe()
 
@@ -160,6 +179,7 @@ def bind_prometheus_server(args):
         prometheus_server.ssl_module = 'builtin'
         prometheus_server.ssl_certificate = certPath
         prometheus_server.ssl_private_key = keyPath
+        prometheus_server.ssl_context = create_ssl_context(certPath, keyPath)
     prometheus_server.statistics = analytics.cherrypy_internal_stats
     prometheus_server.subscribe()
 
