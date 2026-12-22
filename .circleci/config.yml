@@ -30,6 +30,29 @@ jobs:
           command: |
             . venv/bin/activate
             docker build -t bridge_image:latest .
+      - run:
+          name: Start CherryPy Server Container
+          command: |
+            mkdir -p /tmp/certs
+            openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
+              -keyout /tmp/certs/privkey.pem \
+              -out /tmp/certs/cert.pem \
+              -subj "/CN=localhost"
+            chmod 644 /tmp/certs/cert.pem /tmp/certs/privkey.pem
+            docker network create bridge-net
+            docker create --name app-server --network bridge-net --user root \
+              bridge_image:latest \
+              python3 /tmp/run_tls_test_server.py
+            docker cp /tmp/certs/cert.pem app-server:/etc/bridge_ssl/certs/cert.pem
+            docker cp /tmp/certs/privkey.pem app-server:/etc/bridge_ssl/certs/privkey.pem
+            docker cp tests/run_tls_test_server.py app-server:/tmp/run_tls_test_server.py
+            docker start app-server
+            sleep 5
+            docker logs app-server
+      - run:
+          name: Run testssl.sh Security Audit
+          command: |
+            docker run --rm --network bridge-net drwetter/testssl.sh:3.2 --severity HIGH app-server:8443
 workflows:
   main:
     jobs:
