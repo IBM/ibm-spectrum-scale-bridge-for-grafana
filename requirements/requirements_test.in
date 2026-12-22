@@ -12,5 +12,6 @@ coverage
 coveralls
 PyYAML
 github3.py
+cryptography
 flake8
 six
